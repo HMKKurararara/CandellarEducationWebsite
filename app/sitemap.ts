@@ -21,6 +21,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ['/videos', 0.8],
     ['/student-work', 0.7],
     ['/team', 0.7],
+    ['/privacy', 0.4],
+    ['/data-deletion', 0.4],
   ].map(([path, priority]) => ({ url: absoluteUrl(path as string), lastModified: now, changeFrequency: 'weekly', priority: priority as number }))
 
   const documents = await getContent<SitemapDocument[]>(

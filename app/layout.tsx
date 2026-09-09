@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import './globals.css'
+import './legal.css'
 import { absoluteUrl, siteUrl } from '@/lib/site'
 
 export const metadata: Metadata = {
