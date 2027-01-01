@@ -1,6 +1,7 @@
 {
   "framework": null,
-  "buildCommand": "npm run build",
+  "installCommand": "npm ci --ignore-scripts",
+  "buildCommand": "node build.mjs && node check.mjs",
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,

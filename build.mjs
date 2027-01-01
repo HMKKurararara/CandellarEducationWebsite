@@ -3,7 +3,8 @@ import { programmes, classes, contact } from './content.mjs'
 
 const read = path => readFileSync(path, 'utf8')
 const icons = JSON.parse(read('icons.json'))
-const origin = new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://www.candellarsg.com').origin
+const host = process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'www.candellarsg.com'
+const origin = new URL(/^https?:\/\//i.test(host) ? host : 'https://'+host).origin
 const preview = process.env.VERCEL_ENV === 'preview'
 const esc = text => text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const urls = []

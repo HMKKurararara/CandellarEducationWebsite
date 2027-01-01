@@ -19,6 +19,9 @@ jobs:
       - run: npm run lint
       - run: npx tsc --noEmit
       - run: npm test
+      - name: Test the preview with a bare site hostname
+        run: VERCEL_ENV=preview NEXT_PUBLIC_SITE_URL=www.candellarsg.com npm test
+      - run: npm run build
       - uses: actions/upload-artifact@v4
         with:
           name: candellar-static-site
