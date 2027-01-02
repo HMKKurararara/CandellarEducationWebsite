@@ -5,10 +5,17 @@ const read=file=>readFileSync('dist/'+file,'utf8')
 const urls=[...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]))
 const paths=new Set(urls.map(u=>u.pathname))
 const titles=new Set(),descriptions=new Set()
-assert.equal(paths.size,(programmes.length+classes.length+2)*2+2)
+assert.equal(paths.size,(programmes.length+classes.length+3)*2+2)
 const page=p=>read((p==='/'?'index':p.slice(1))+'.html')
 for(const {href,pathname:p} of urls) {
+  assert.equal(new URL(href).origin,'https://www.candellarsg.com')
   const doc=page(p)
+  assert.equal(doc.includes('noindex,follow'),process.env.VERCEL_ENV==='preview')
+  if(p.endsWith('/student-stories')){
+    assert.equal(doc.match(/class="story"/g)?.length,9)
+    assert(doc.includes('preload="none"'))
+  }
+  if(p.includes('/sec-4-')) assert(doc.includes('Singapore-Cambridge SEC'))
   assert.equal(doc.match(/<h1>/g)?.length,1,p)
   assert(doc.includes(`<link rel="canonical" href="${href}">`),p)
   assert(doc.includes(`<html lang="${p.startsWith('/my')?'my':'en'}">`))
@@ -19,7 +26,7 @@ for(const {href,pathname:p} of urls) {
     assert(value&&!set.has(value),'Missing or duplicate metadata '+p)
     set.add(value)
   }
-  for(const [,ref] of doc.matchAll(/(?:href|src)="([^"]+)"/g)){
+  for(const [,ref] of doc.matchAll(/(?:href|src|poster)="([^"]+)"/g)){
     if(!/^[#/]/.test(ref)) continue
     const [file,id]=ref.split('#')
     if(file) assert(paths.has(file)||existsSync('dist'+file),p+' → '+file)

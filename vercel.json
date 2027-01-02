@@ -83,12 +83,12 @@
     },
     {
       "source": "/videos/:path*",
-      "destination": "/#programmes",
+      "destination": "/student-stories",
       "permanent": true
     },
     {
       "source": "/student-work/:path*",
-      "destination": "/#programmes",
+      "destination": "/student-stories",
       "permanent": true
     }
   ],

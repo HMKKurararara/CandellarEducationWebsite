@@ -1,9 +1,9 @@
 import http from 'node:http'
-import { readFileSync,existsSync,statSync } from 'node:fs'
+import { createReadStream,readFileSync,existsSync,statSync } from 'node:fs'
 import { extname } from 'node:path'
 const {redirects}=JSON.parse(readFileSync('vercel.json','utf8'))
 const port=Number(process.env.PORT||4173)
-const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.xml':'application/xml','.txt':'text/plain','.ico':'image/x-icon'}
+const mime={'.mp4':'video/mp4','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.xml':'application/xml','.txt':'text/plain','.ico':'image/x-icon'}
 http.createServer((req,res)=>{
   const url=new URL(req.url,'http://localhost')
   const p=url.pathname.replace(/\/+$/,'')||'/'
@@ -22,5 +22,20 @@ http.createServer((req,res)=>{
     res.statusCode=404
   }
   res.setHeader('Content-Type',mime[extname(file)]||'application/octet-stream')
-  res.end(readFileSync(file))
+  const size=statSync(file).size
+  const match=req.headers.range?.match(/^bytes=(\d+)-(\d*)$/)
+  res.setHeader('Accept-Ranges','bytes')
+  const start=match?Number(match[1]):0
+  const end=match?.[2]?Math.min(Number(match[2]),size-1):size-1
+  if(start>end) {
+    res.writeHead(416,{'Content-Range':'bytes */'+size})
+    return res.end()
+  }
+  if(match){
+    res.statusCode=206
+    res.setHeader('Content-Range','bytes '+start+'-'+end+'/'+size)
+  }
+  res.setHeader('Content-Length',end-start+1)
+  if(req.method==='HEAD') return res.end()
+  createReadStream(file,{start,end}).pipe(res)
 }).listen(port,'127.0.0.1',()=>console.log('Preview http://127.0.0.1:'+port))

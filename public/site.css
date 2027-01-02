@@ -203,3 +203,20 @@ html[lang=my] .label,html[lang=my] .eyebrow{letter-spacing:0;font-size:.9rem}
   .locations{padding-block:38px}
 }
 @media(max-width:365px){.actions .quiet svg,.class>svg,.language svg{display:none}.actions .btn{padding-inline:14px}.hero h1{font-size:12vw}}
+
+.interviews video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:20px;background:var(--ink);box-shadow:0 12px 32px #112d4d24}
+.interviews h1{font-size:clamp(2.4rem,5vw,4.8rem)}
+.interviews h1,.interviews h2{margin-bottom:20px}
+.highlights{border-top:1px solid var(--line)}
+.stories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,44px);margin-top:32px}
+.story{display:flex;flex-direction:column;gap:14px;line-height:1.55}
+.story img{width:100%;height:auto;border-radius:16px}
+.story strong{display:flex;align-items:center;gap:5px;color:var(--teal);font-size:.94rem;margin-top:auto}
+.story strong svg{width:17px}
+.story:hover strong{text-decoration:underline}
+.viewer{background:var(--ink);color:white;border:0;border-radius:14px;padding:0 12px 12px;max-width:96vw}
+.viewer::backdrop{background:#07192edf}
+.viewer img{width:min(86vw,76vh,1080px);height:auto}
+.viewer button{display:block;margin-left:auto;min-height:48px;padding-inline:8px;font-weight:700}
+.copyright{flex-wrap:wrap}
+@media(max-width:720px){.stories{grid-template-columns:1fr;gap:36px}.story{max-width:440px;margin-inline:auto;gap:10px}}

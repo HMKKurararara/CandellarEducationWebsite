@@ -1,10 +1,10 @@
+import { copyMedia, groups, gallery } from './media.mjs'
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync } from 'node:fs'
 import { programmes, classes, contact } from './content.mjs'
 
 const read = path => readFileSync(path, 'utf8')
 const icons = JSON.parse(read('icons.json'))
-const host = process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'www.candellarsg.com'
-const origin = new URL(/^https?:\/\//i.test(host) ? host : 'https://'+host).origin
+const origin = 'https://www.candellarsg.com'
 const preview = process.env.VERCEL_ENV === 'preview'
 const esc = text => text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const urls = []
@@ -18,6 +18,7 @@ const org = {
 }
 rmSync('dist',{recursive:true,force:true})
 mkdirSync('dist/brand',{recursive:true})
+copyMedia()
 for (const asset of ['site.js','site.css','bulb.png','brand/logo-primary.png','learn-600.webp','learn-1200.webp','share.jpg','favicon.ico']) {
   copyFileSync('public/'+asset,'dist/'+asset)
 }
@@ -90,15 +91,40 @@ function renderLanguage(lang) {
     const foot=`<footer><div class="wrap"><div class="locations">${brand}
       <div><b>Singapore</b><p>${contact.sgOffice}</p>${link('tel:+'+contact.whatsapp,contact.sgPhone)}</div>
       <div><b>Myanmar</b><p>${contact.mmOffice}</p>${link('tel:+'+contact.myanmar,contact.mmPhone)}</div>
-      </div><div class="copyright"><span>© ${new Date().getUTCFullYear()} Candellar LLP · T24LL0696L</span> ${link('/privacy','Privacy')} ${link('/data-deletion','Data deletion')}</div></div></footer>`
+      </div><div class="copyright"><span>© ${new Date().getUTCFullYear()} Candellar LLP · T24LL0696L</span> ${link(path('student-stories'),t('Student stories','ကျောင်းသားများ၏ အတွေ့အကြုံများ'))} ${link('/privacy','Privacy')} ${link('/data-deletion','Data deletion')}</div></div></footer>`
     const file='dist/'+(path(slug).slice(1)||'index')+'.html'
     mkdirSync(file.slice(0,file.lastIndexOf('/')),{recursive:true})
     writeFileSync(file,`${head}<body><a class="skip" href="#main">${t('Skip to content','အကြောင်းအရာသို့')}</a>${header}<main id="main">${body}</main>${foot}</body></html>`)
   }
 
+
+  const storiesTitle=t('Student stories','ကျောင်းသားများ၏ အတွေ့အကြုံများ')
+  const storyLink=cta(path('student-stories'),t('See student stories','အတွေ့အကြုံများ ဖတ်ရန်'))
+  const video=`<video controls playsinline preload="none" width="1280" height="720" poster="/media/interviews.jpg" aria-label="${t('Candellar student interviews','ကျောင်းသားများနှင့် တွေ့ဆုံမေးမြန်းမှု')}">
+    <source src="/media/students.mp4" type="video/mp4"><a href="/media/students.mp4">${t('Watch video','ဗီဒီယိုကြည့်ရန်')}</a></video>`
+  const interview=(full=false)=>`<section class="tint section"><div class="wrap split interviews"><div>${label(t('Student interviews · 1 min 17 sec','တွေ့ဆုံမေးမြန်းမှု · ၁ မိနစ် ၁၇ စက္ကန့်'))}
+    ${full?'<h1>'+storiesTitle+'</h1>':'<h2>'+t('What makes a lesson click?','သင်ခန်းစာကို ဘယ်လို နားလည်လာသလဲ။')+'</h2>'}
+    <p>${t('Hear students describe how their teachers explain a difficult idea, what they enjoy in class and what they hope to do next.','ခက်တဲ့အကြောင်းအရာတွေကို ဆရာတွေ ဘယ်လိုရှင်းပြပေးလဲ၊ အတန်းထဲမှာ ဘာကိုသဘောကျလဲ၊ အနာဂတ်မှာ ဘာလုပ်ချင်လဲ ဆိုတာ နားထောင်ကြည့်ပါ။')}</p>
+    ${full?link('#stories',t('Read their stories','အတွေ့အကြုံများ ဖတ်ရန်')+icons.down,'source'):storyLink}</div>${video}</div></section>`
+  const topics={
+    science:t('Learning maths and science','သင်္ချာနှင့် သိပ္ပံ သင်ယူပုံ'),
+    entry:t('Singapore school placements','စင်ကာပူကျောင်း ဝင်ခွင့်ရရှိမှုများ'),
+    language:t('Building confidence in English','အင်္ဂလိပ်စာ တိုးတက်လာပုံ')
+  }
+  function highlights(group,full=false) {
+    if(!group) return ''
+    return `<section class="wrap section highlights">${label(storiesTitle)}<h2>${topics[group]}</h2>
+      ${gallery(groups[group],t,icons.up)}
+      <p class="note">${t('These are individual experiences. Results and school placements vary.','တစ်ဦးချင်းစီ၏ အတွေ့အကြုံများဖြစ်ပြီး ရလဒ်နှင့် ကျောင်းဝင်ခွင့် ကွဲပြားနိုင်ပါသည်။')}</p>
+      ${full?'':link(path('student-stories'),storiesTitle+icons.arrow,'source')}</section>`
+  }
+  page('student-stories',t('Student stories and AEIS results','ကျောင်းသားများ၏ အတွေ့အကြုံများနှင့် AEIS ရလဒ်များ'),
+    t('Watch Candellar students talk about tuition, read their experiences with English, maths and science, and see past AEIS and S-AEIS school placements.','ကျောင်းသားများ၏ သင်ယူမှုအတွေ့အကြုံ၊ အင်္ဂလိပ်စာ၊ သင်္ချာ၊ သိပ္ပံနှင့် AEIS၊ S-AEIS ကျောင်းဝင်ခွင့်ရလဒ်များကို ကြည့်ရှုပါ။'),
+    interview(true)+'<div id="stories">'+Object.keys(groups).map(key=>highlights(key,true)).join('')+'</div>'+enquiry())
+
   const menuCards=programmes.map(p=>`<a class="course ${p.tone}" href="${courseLink(p)}">${badge(p)}<h3>${esc(pick(p.name))}</h3><p>${esc(pick(p.intro))}</p><span class="circle">${icons.arrow}</span></a>`).join('')
   const times=`<section class="wrap section" id="classes">${label(weekend)}
-    <h2>${t('Secondary 4 science groups','Sec 4 သိပ္ပံ အုပ်စုငယ်သင်တန်းများ')}</h2>
+    <h2>${t('Secondary 4 science for the SEC exam','SEC စာမေးပွဲအတွက် Sec 4 သိပ္ပံသင်တန်းများ')}</h2>
     <div class="times">${classes.map(c=>`<a class="class ${c.tone}" href="${courseLink(c)}">${badge(c)}<div><h3>${c.name}</h3><p>${schedule(c)}</p><small>${c.mmTime} MMT</small></div>${icons.arrow}</a>`).join('')}</div>
     <p class="note">${t('Times shown for Singapore (SGT) and Myanmar (MMT). Check availability before enrolling.','စင်ကာပူအချိန် (SGT) နှင့် မြန်မာအချိန် (MMT) ဖြစ်သည်။ အပ်နှံမီ နေရာလွတ်ရှိမရှိ မေးမြန်းပါ။')}</p></section>`
   const faq=`<section class="faq section wrap" id="faq"><div>${label(t('Parent guide','မိဘလမ်းညွှန်'))}<h2>${t('Common questions','မေးလေ့ရှိသော မေးခွန်းများ')}</h2></div><div>
@@ -126,7 +152,7 @@ function renderLanguage(lang) {
     ${finder}<div class="cards">${menuCards}</div></div></section>`
   page('',t('Singapore tuition, AEIS & English for Myanmar families','စင်ကာပူကျူရှင်၊ AEIS နှင့် အင်္ဂလိပ်စာ သင်တန်းများ'),
     t('Find online classes in Singapore and Myanmar for AEIS, S-AEIS, Singapore Math, Cambridge English and secondary science. Speak to Candellar in Burmese or English.','AEIS၊ S-AEIS၊ စင်ကာပူသင်္ချာ၊ အင်္ဂလိပ်စာနှင့် သိပ္ပံ အွန်လိုင်းသင်တန်းများကို ရှာဖွေပါ။ မြန်မာလို ဆက်သွယ်နိုင်ပါသည်။'),
-    hero+catalogue+times+faq+enquiry())
+    hero+catalogue+times+interview()+faq+enquiry())
 
   function detail(item,title,desc,body,extra='') {
     const back=link(home+'#programmes','← '+all,'back')
@@ -137,7 +163,8 @@ function renderLanguage(lang) {
     const demo=`<section class="wrap section faq"><div>${label(t('A closer look','အသေးစိတ်'))}
       <h2>${item.code||['math','ai'].includes(item.id)?t('Try this question','ဖြေကြည့်ရအောင်'):t('Parents often ask','မိဘများ မေးလေ့ရှိသည်များ')}</h2></div><div>${question(pick(item.question),pick(item.answer))}
       ${item.links?.map(([name,url])=>link(url,name+icons.up,'source')).join('')||''}</div></section>`
-    page(item.slug,title,desc,top+demo+extra+enquiry(item),{course:true})
+    const group={aeis:'entry',guidance:'entry',english:'language',tuition:'science',chem:'science',bio:'science'}[item.id]
+    page(item.slug,title,desc,top+demo+extra+highlights(group)+enquiry(item),{course:true})
   }
 
   for(const item of programmes) {
@@ -147,9 +174,9 @@ function renderLanguage(lang) {
   for(const item of classes) {
     const classInfo=`<h2>${t('Weekly group lesson','အပတ်စဉ် အုပ်စုငယ်အတန်း')}</h2>
       <h3>${pick(item.day)}</h3><p>${item.time} SGT<br>${item.mmTime} MMT</p>
-      <p>${t('Send us your subject level and current chapter. We’ll check the pace and confirm a place with you before you enrol.','ဘာသာရပ်အဆင့်နှင့် လက်ရှိသင်ခန်းစာကို ပြောပြပါ။ အတန်းမအပ်မီ သင်နှုန်းနှင့် နေရာလွတ်ကို အတည်ပြုပေးပါမည်။')}</p>
+      <p>${t('Tell us your subject level, whether you take pure or combined science, and the chapter you’re studying. We’ll check that the group fits your syllabus and pace.','ဘာသာရပ်အဆင့်၊ Pure Science သို့မဟုတ် Combined Science နှင့် လက်ရှိသင်ခန်းစာကို ပြောပြပါ။ အတန်းမအပ်မီ သင်နှုန်းနှင့် နေရာလွတ်ကို အတည်ပြုပေးပါမည်။')}</p>
       ${link(path('singapore-tuition'),t('All Singapore tuition','စင်ကာပူကျူရှင်များ')+icons.arrow,'source')}`
-    detail(item,item.name+t(' tuition in Singapore',' စင်ကာပူကျူရှင်'),schedule(item)+'. '+t('Work through a question with Teacher Ko Ko, explain your reasoning and try a new one independently.','ဆရာကိုကိုနှင့် နမူနာမေးခွန်းကို ဆွေးနွေးပြီး မေးခွန်းအသစ်ကို ကိုယ်တိုင်ဖြေကြည့်ပါ။'),classInfo)
+    detail(item,item.name+t(' tuition in Singapore',' စင်ကာပူကျူရှင်'),schedule(item)+'. '+t('Prepare for the Singapore-Cambridge SEC exam with Teacher Ko Ko. Explain each step, then try a new question on your own.','Singapore-Cambridge SEC အတွက် ဆရာကိုကိုနှင့် နမူနာမေးခွန်းကို ဆွေးနွေးပြီး မေးခွန်းအသစ်ကို ကိုယ်တိုင်ဖြေကြည့်ပါ။'),classInfo)
   }
   const about=t('How we teach','သင်ကြားပုံ')
   const aboutDesc=t('Candellar brings Singapore and Myanmar educators together to teach in small groups and one-to-one. Parents can ask questions in Burmese or English.','စင်ကာပူနှင့် မြန်မာမှ ဆရာ၊ ဆရာမများက အုပ်စုငယ်နှင့် တစ်ဦးချင်း သင်ကြားပေးပါသည်။ မိဘများ မြန်မာလို၊ အင်္ဂလိပ်လို ဆွေးနွေးနိုင်ပါသည်။')
@@ -159,7 +186,7 @@ function renderLanguage(lang) {
     <section class="tint section"><div class="wrap prose"><h2>${t('Inside a lesson','သင်ခန်းစာတစ်ခုအတွင်း')}</h2><p>${t('Take a word problem. The teacher draws a model and explains one step at a time. Your child tries a similar problem, then explains the method without prompts. That last step tells the teacher what to revisit.','စာပုစ္ဆာတစ်ပုဒ်ကို ဆရာက ပုံဆွဲပြီး တစ်ဆင့်ချင်း ရှင်းပြပါသည်။ ကလေးက အလားတူပုစ္ဆာကို ကိုယ်တိုင်တွက်ပြီး ပြန်ရှင်းပြသောအခါ လိုအပ်သည့်အပိုင်းများကို သိနိုင်ပါသည်။')}</p>
     <p>${t('Parents can ask our team about progress and the next topic. Please arrange lessons and changes through Candellar.','တိုးတက်မှု၊ နောက်သင်ခန်းစာနှင့် အချိန်ပြောင်းလဲမှုများအတွက် Candellar မှတစ်ဆင့် မေးမြန်းပေးပါ။')}</p>
     <h3>${t('For teachers and schools','ဆရာများနှင့် ကျောင်းများအတွက်')}</h3><p>${t('Interested in teaching with us or hosting a workshop? Email our team with your subject, age group and location.','သင်ကြားရန် သို့မဟုတ် အလုပ်ရုံဆွေးနွေးပွဲ ပြုလုပ်ရန် စိတ်ဝင်စားပါက ဘာသာရပ်၊ အသက်အုပ်စုနှင့် နေရာကို အီးမေးလ်ပို့ပေးပါ။')}</p>
-    ${link('mailto:'+contact.email,contact.email,'source')}</div></section>`+enquiry())
+    ${link('mailto:'+contact.email,contact.email,'source')}</div></section>`+interview()+enquiry())
   if (!my) {
     for(const [slug,title,description] of [
       ['privacy','Privacy Policy','How Candellar Education collects and uses personal information.'],

@@ -8,7 +8,7 @@ Run `npm ci`, `npm run lint`, `npx tsc --noEmit` and `npm test`. Run `npm start`
 
 ## Updating the website
 
-1. Check the newest confirmed course brief, class times, parent-facing campaign and staff availability. Check that a planned intake has actually been approved. Keep student names, results, personal numbers, internal reports and unapproved testimonials out of this public repository.
+1. Check the newest confirmed course brief, class times, parent-facing campaign and staff availability. Check that a planned intake has actually been approved. Keep private records and unapproved testimonials out of the site. Publish only the consented selection in `media.mjs`.
 2. Edit `content.mjs` for programmes, class times, contact numbers and offices. Keep both languages in each pair. Keep campaign codes and working URLs stable. Check Singapore and Myanmar time conversions, especially before promoting weekend classes. Remove a closed class from the classes array and redirect its old URL to an appropriate active page.
 3. Edit `build.mjs` for shared navigation, FAQ, parent guidance or template copy. Use `public/site.js` for the finder and copy controls, `public/site.css` for layout and `legal/` for the existing privacy and deletion texts. Keep English and Burmese alternates reciprocal. Route changes also need a redirect in `vercel.json`.
 4. Check the generated site on desktop and a narrow phone. Follow the class finder through to the relevant class, switch languages, open a lesson example and verify the contact destinations. Review the changes in a branch before release.
@@ -16,7 +16,7 @@ Run `npm ci`, `npm run lint`, `npx tsc --noEmit` and `npm test`. Run `npm start`
 
 ## Release
 
-Vercel should build with `npm run build`, framework Other, output directory `dist` and clean URLs. Remove any dashboard overrides for the previous Next.js site. The canonical origin defaults to https://www.candellarsg.com. Set `NEXT_PUBLIC_SITE_URL` to the public production origin only. Optional `GOOGLE_SITE_VERIFICATION` enables the verification meta tag. Vercel previews are marked noindex. There is no staff studio, form submission endpoint, tracking pixel or automatic publishing from messages.
+Vercel should build with `npm run build`, framework Other, output directory `dist` and clean URLs. Remove any dashboard overrides for the previous Next.js site. All canonical URLs use https://www.candellarsg.com. The release check tests this domain directly. Optional `GOOGLE_SITE_VERIFICATION` enables the verification meta tag. Vercel previews are marked noindex. There is no staff studio, form submission endpoint, tracking pixel or automatic publishing from messages.
 
 After release, check both language homepages, legacy redirects, robots.txt and sitemap.xml on the production domain. Submit the production sitemap to Google Search Console. Confirm a test enquiry arrives in the correct business inbox before spending on ads.
 
@@ -37,4 +37,4 @@ Use the direct class URL in each campaign. WhatsApp and email open a draft, whic
 
 ## Assets
 
-The bulb comes from the original Candellar logo. The hero illustration depicts fictional learners. SVG icons are from Lucide and are distributed with the notices in LICENSE-icons.txt. Only assets listed in the build are included in the deployed output.
+The bulb comes from the original Candellar logo. The hero illustration depicts fictional learners. SVG icons are from Lucide and are distributed with the notices in LICENSE-icons.txt. The original interview and a still from it appear on both homepages, the about pages and `/student-stories`. Update the media selection and bilingual summaries in `media.mjs`. The build copies only listed assets into the public output. Never publish the full archive of exam documents.

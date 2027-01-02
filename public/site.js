@@ -73,3 +73,27 @@ if(copy) {
     }
   }
 }
+
+const stories=document.querySelectorAll('.story')
+if(stories.length && typeof HTMLDialogElement!=='undefined' && HTMLDialogElement.prototype.showModal) {
+  const viewer=document.createElement('dialog')
+  viewer.className='viewer'
+  viewer.setAttribute('aria-label',say('Student story','ကျောင်းသားအတွေ့အကြုံ'))
+  const closeButton=document.createElement('button')
+  closeButton.textContent=say('Close ×','ပိတ်ရန် ×')
+  const photo=new Image()
+  viewer.append(closeButton,photo)
+  document.body.append(viewer)
+  closeButton.onclick=()=>viewer.close()
+  viewer.onclick=e=>{if(e.target===viewer) viewer.close()}
+  for(const card of stories) {
+    card.setAttribute('aria-haspopup','dialog')
+    card.onclick=e=>{
+      if(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      e.preventDefault()
+      photo.src=card.href
+      photo.alt=card.querySelector('span').textContent
+      viewer.showModal()
+    }
+  }
+}
