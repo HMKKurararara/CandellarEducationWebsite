@@ -1,0 +1,114 @@
+{
+  "framework": null,
+  "installCommand": "npm ci --ignore-scripts",
+  "buildCommand": "node build.mjs && node check.mjs",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/en",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/en/register",
+      "destination": "/#contact",
+      "permanent": true
+    },
+    {
+      "source": "/my/register",
+      "destination": "/my#contact",
+      "permanent": true
+    },
+    {
+      "source": "/register",
+      "destination": "/#contact",
+      "permanent": true
+    },
+    {
+      "source": "/contact",
+      "destination": "/#contact",
+      "permanent": true
+    },
+    {
+      "source": "/programmes",
+      "destination": "/#programmes",
+      "permanent": true
+    },
+    {
+      "source": "/aeis",
+      "destination": "/aeis-s-aeis",
+      "permanent": true
+    },
+    {
+      "source": "/s-aeis",
+      "destination": "/aeis-s-aeis",
+      "permanent": true
+    },
+    {
+      "source": "/chem",
+      "destination": "/sec-4-chemistry",
+      "permanent": true
+    },
+    {
+      "source": "/bio",
+      "destination": "/sec-4-biology",
+      "permanent": true
+    },
+    {
+      "source": "/team/:path*",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/en/team/:path*",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/my/team/:path*",
+      "destination": "/my/about",
+      "permanent": true
+    },
+    {
+      "source": "/resources/:path*",
+      "destination": "/#faq",
+      "permanent": true
+    },
+    {
+      "source": "/insights/:path*",
+      "destination": "/#faq",
+      "permanent": true
+    },
+    {
+      "source": "/videos/:path*",
+      "destination": "/student-stories",
+      "permanent": true
+    },
+    {
+      "source": "/student-work/:path*",
+      "destination": "/student-stories",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    }
+  ]
+}

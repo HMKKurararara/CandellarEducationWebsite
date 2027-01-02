@@ -1,42 +1,15 @@
 {
   "name": "candellar-website",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "next lint",
-    "lint:fix": "next lint --fix",
-    "type-check": "tsc --noEmit",
-    "test": "echo 'No tests configured yet'",
-    "deploy": "vercel --prod"
-  },
-  "dependencies": {
-    "@portabletext/react": "^3.2.4",
-    "@sanity/image-url": "^1.2.0",
-    "@sanity/vision": "^4.22.0",
-    "clsx": "^2.0.0",
-    "framer-motion": "^10.16.16",
-    "lucide-react": "^0.294.0",
-    "next": "15.5.9",
-    "next-intl": "^3.0.0",
-    "next-sanity": "^11.6.13",
-    "react": "^18",
-    "react-dom": "^18",
-    "resend": "^4.8.0",
-    "sanity": "^4.22.0",
-    "tailwind-merge": "^2.2.0"
+    "dev": "node build.mjs && node serve.mjs",
+    "build": "node build.mjs && node check.mjs",
+    "test": "npm run build",
+    "start": "node serve.mjs",
+    "lint": "node --check public/site.js && node --check build.mjs && node --check serve.mjs && node --check content.mjs"
   },
   "devDependencies": {
-    "@types/node": "^20",
-    "@types/react": "^18",
-    "@types/react-dom": "^18",
-    "autoprefixer": "^10.0.1",
-    "eslint": "^8",
-    "eslint-config-next": "14.0.4",
-    "postcss": "^8",
-    "tailwindcss": "^3.3.0",
-    "typescript": "^5"
+    "typescript": "5.9.2"
   }
 }
